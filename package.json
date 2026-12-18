@@ -1,0 +1,45 @@
+{
+  "name": "@peakoshi/zip-splice",
+  "version": "0.1.0",
+  "description": "Patch ZIP archives while preserving untouched local records byte for byte",
+  "author": "Peakoshi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/peakoshi/zip-splice.git"
+  },
+  "homepage": "https://github.com/peakoshi/zip-splice#readme",
+  "bugs": {
+    "url": "https://github.com/peakoshi/zip-splice/issues"
+  },
+  "keywords": [
+    "zip",
+    "zip64",
+    "archive",
+    "patch",
+    "splice",
+    "blob",
+    "zero-dependencies"
+  ],
+  "type": "module",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "example": "npm run build && node examples/identity.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
