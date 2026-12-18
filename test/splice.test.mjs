@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { openAsBlob } from 'node:fs'
 import { mkdtemp, open, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -310,10 +311,19 @@ test('splices a near-4-GiB sparse ZIP64 entry and rejects Node Blob overflow', {
     const last = records({ path: 'extra.txt', data: 'wide fields', sizes64: true, disk64: true }, fourthAt)
     const ending = Buffer.concat([third.local, third.packed, last.local, last.packed])
     const central = Buffer.concat([first.directory, big.directory, third.directory, last.directory])
-    const handle = await open(file, 'wx')
+    const tail = Buffer.concat([ending, central, end(4, thirdAt + ending.length, central.length, false)])
+    const head = Buffer.concat([firstBytes, big.local])
+    let handle = await open(file, 'wx')
     try {
-      await handle.write(Buffer.concat([firstBytes, big.local]), 0, firstBytes.length + big.local.length, 0)
-      const tail = Buffer.concat([ending, central, end(4, thirdAt + ending.length, central.length, false)])
+      await handle.write(head, 0, head.length, 0)
+    } finally {
+      await handle.close()
+    }
+    if (process.platform === 'win32') {
+      execFileSync('fsutil', ['sparse', 'setflag', file], { stdio: 'ignore' })
+    }
+    handle = await open(file, 'r+')
+    try {
       await handle.write(tail, 0, tail.length, thirdAt)
     } finally {
       await handle.close()
