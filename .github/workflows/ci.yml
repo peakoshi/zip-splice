@@ -14,14 +14,26 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - run: npm test
       - run: npm run example
-      - run: npm pack --dry-run
+      - name: Install the packed tarball in a clean project
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          consumer=$(mktemp -d)
+          npm pack --pack-destination "$consumer"
+          mkdir "$consumer/examples" "$consumer/test"
+          cp examples/identity.mjs "$consumer/examples/"
+          cp test/zip-fixture.mjs "$consumer/test/"
+          cd "$consumer"
+          echo '{"name":"consumer","private":true}' > package.json
+          npm install --no-fund --no-audit --ignore-scripts --offline ./*.tgz
+          node examples/identity.mjs
