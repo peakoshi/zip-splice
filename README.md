@@ -84,6 +84,12 @@ for (const { path, input, output } of receipt.untouched) {
 }
 ```
 
+## Writing the result to disk
+
+Write the output to a **new file**. A result built from `fs.openAsBlob` still reads unchanged ranges from the source ZIP as you stream it. Opening that same path for writing can truncate the original before those reads finish. Verify the new ZIP before replacing the original.
+
+On Windows, archives made with Windows PowerShell 5.1 `Compress-Archive` can contain backslashes in nested paths. The reader rejects those paths. Create the ZIP with forward slashes, for example with PowerShell 7.
+
 ## Budgets
 
 `openZip` accepts overrides for the exported `defaultLimits`. The index carries those limits into later operations.
