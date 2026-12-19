@@ -10,6 +10,14 @@ Add or replace entries in a ZIP archive while preserving every untouched entry's
   <img alt="Byte-range identity diagram showing untouched ZIP local records matching SHA-256 after splicing note.txt" src="docs/splice-identity-light.png" width="100%">
 </picture>
 
+## Install
+
+Add the [GitHub release](https://github.com/peakoshi/zip-splice/releases/tag/v0.1.0) to your project. It includes the compiled library and TypeScript declarations.
+
+```sh
+npm install https://github.com/peakoshi/zip-splice/releases/download/v0.1.0/peakoshi-zip-splice-0.1.0.tgz
+```
+
 ## Runnable identity demo
 
 Clone the repository and run the built-in example to build a 4 MiB test ZIP, replace `note.txt`, verify matching SHA-256 digests on the untouched stored media and descriptor-backed DEFLATE records, and confirm a stale digest is rejected:
